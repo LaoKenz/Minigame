@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>cờ x o</title>
+<meta name="claude:search" content="Trò chơi cờ X O (caro, gomoku) đấu với máy trên bàn cờ vô hạn. Đánh quân vào giao điểm, đủ 5 quân thẳng hoặc chéo là thắng. Có năm mức độ khó, ảnh nền tuỳ chọn, phím Space chơi lại, kéo và phóng to bàn cờ.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="userChip" title="Sửa tên và avatar"><img class="ava" id="chipAva" alt=""><span id="chipName"></span></button>
+  <div>
+    <h1>Cờ <span class="x">X</span> <span class="o">O</span></h1>
+    <div id="info"></div>
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <button id="themeBtn"></button>
+</header>
+<div id="players" hidden>
+  <button id="meBtn" aria-label="Sửa tên và avatar của bạn" title="Sửa tên và avatar">✏️</button>
+  <div class="pl" id="meBox"><img class="ava" id="meAva" alt=""><span id="meName"></span><b id="meSym"></b></div>
+  <strong id="score"></strong>
+  <div class="pl" id="opBox"><img class="ava" id="opAva" alt=""><span id="opName"></span><b id="opSym"></b><span class="dots" role="img" aria-label="Đang chờ người chơi"><i></i><i></i><i></i></span></div>
+</div>
+<main><div id="bg"></div><canvas id="board" tabindex="0" aria-label="Bàn cờ. Bấm vào giao điểm để đánh."></canvas><div id="toast" role="status"></div><div id="warn" role="alert" hidden>⚠️ Hãy đảm bảo bạn đủ trình ⚠️</div>
+<button id="chatBtn" aria-label="Mở trò chuyện">💬<small>Enter</small><span id="badge" hidden></span></button>
+<section id="chat" aria-label="Trò chuyện" hidden>
+  <div id="chatHead"><span>🗒️ Lịch sử trò chuyện</span><button id="chatOut" aria-label="Thu nhỏ khung chat">🔍−</button><button id="chatIn" aria-label="Phóng to khung chat">🔍+</button><button id="chatX" aria-label="Đóng">✕</button></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="emojis" hidden></div>
+  <div id="chatBar">
+    <input id="msgIn" maxlength="200" autocomplete="off" aria-label="Tin nhắn">
+    <button id="emoBtn" aria-label="Chọn icon">🙂</button>
+    <button id="micBtn" aria-label="Ghi âm tin nhắn thoại" title="Ghi âm">🎤</button>
+    <button id="micCancel" aria-label="Hủy ghi âm" title="Hủy" hidden>🗑️</button>
+    <button id="sendBtn" aria-label="Gửi">➤</button>
+  </div>
+</section></main>
+<footer>
+  <button class="primary" id="newBtn">Ván mới</button>
+  <button id="coopBtn">👥 Co-op</button>
+  <button id="undoBtn" hidden>↩ Quay lại 1 bước</button>
+  <button id="zoomOut" aria-label="Thu nhỏ">−</button>
+  <button id="zoomIn" aria-label="Phóng to">+</button>
+  <label>Độ khó
+    <select id="level">
+      <option value="1">Dễ</option>
+      <option value="2" selected>Vừa</option>
+      <option value="3">Khó</option>
+      <option value="4">Siêu khó</option>
+      <option value="5" style="background:#3a3d42;color:#9aa1ad">🔒 Kỳ thủ</option>
+    </select>
+  </label>
+  <button id="skinBtn" aria-expanded="false">🎨 Mặc định</button>
+  <button id="bgBtn">Thêm ảnh nền</button>
+  <button id="bgMore" aria-label="Thu gọn tùy chọn ảnh nền" aria-expanded="true" hidden></button>
+  <span id="bgOpts" hidden>
+  <button id="bgDel" disabled>Xóa hình nền</button>
+    <label>Độ sáng nền <input type="range" id="bright" min="0" max="100" value="50"> <output id="brightOut">50%</output></label>
+  <label>Độ sáng viền <input type="range" id="edge" min="0" max="100" value="40" disabled> <output id="edgeOut">40%</output></label>
+  </span>
+  <input type="file" id="bgFile" accept="image/*" hidden>
+</footer>
+<div id="skinPop" hidden></div>
+<div id="win" role="dialog" aria-label="Người thắng" hidden>
+  <div id="winCard">
+    <h2>WINNER 🏆🥇</h2>
+    <img class="ava" id="winAva" alt="">
+    <strong id="winName"></strong>
+    <b id="winSym"></b>
+    <img id="winShot" alt="Ảnh ván cờ vừa xong">
+    <button class="primary" id="nextBtn"></button>
+  </div>
+</div>
+<dialog id="coop" aria-labelledby="coopTitle">
+  <button id="close" aria-label="Đóng bảng">✕</button>
+  <h2 id="coopTitle">Người chơi và co-op</h2>
+  <div class="row">
+    <span id="avaWrap"><button id="avaBtn" aria-label="Chọn avatar" title="Bấm để chọn avatar"><img class="ava" id="preview" alt="Avatar của bạn"></button><button id="avaDel" aria-label="Bỏ avatar" title="Bỏ avatar" hidden>✕</button></span>
+    <input type="text" id="nameIn" maxlength="35" autocomplete="off" placeholder="Tên của bạn (user)" aria-label="Tên của bạn">
+    <button id="nameOk" aria-label="Lưu tên mới" title="Lưu tên" hidden>✅</button>
+    <input type="file" id="avaFile" accept="image/*" hidden>
+  </div>
+  <div class="row" id="adminRow"><input type="password" id="keyIn" maxlength="60" autocomplete="new-password" placeholder="key admin" aria-label="Key admin"><button id="keyOk" style="flex:none">Xác nhận</button><span id="adminTick" role="img" aria-label="Đã xác nhận admin" hidden>✅</span></div>
+  <div class="row" id="tabs"><button id="tabRooms">Phòng</button><button id="tabOnline">Online</button><button id="tabNew">＋ Tạo phòng</button></div>
+  <div id="rooms"></div>
+  <div class="row" id="passRow" hidden><input type="password" id="joinPass" maxlength="30" autocomplete="new-password" placeholder="Mật khẩu phòng"><button class="primary" id="joinOk" style="flex:none">Vào</button></div>
+  <div id="newRoom" hidden>
+    <div class="row"><input type="text" id="roomName" maxlength="30" autocomplete="off" placeholder="Tên phòng"></div>
+    <div class="row"><input type="password" id="roomPass" maxlength="30" autocomplete="new-password" placeholder="Mật khẩu (để trống nếu không cần)"></div>
+    <div class="row"><label for="size">Bàn cờ</label><input type="range" id="size" min="75" max="250" step="5" value="100" style="flex:1"><output id="sizeOut"></output></div>
+    <div class="row"><button class="primary" id="go">Tạo phòng</button></div>
+  </div>
+  <div id="members"></div>
+  <div id="coopMsg" role="status"></div>
+  <div id="online"><strong id="onlineTitle">Đang online</strong><div id="userList"></div></div>
+  <div class="row"><button id="leave" hidden>Đóng phòng</button></div>
+</dialog>
+<div id="invite" role="alertdialog" hidden><span id="inviteText"></span><button class="primary" id="yes">Chơi</button><button id="no">Từ chối</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="logic.min.js"></script>
+<script src="app.min.js"></script>
+</body>
+</html>
